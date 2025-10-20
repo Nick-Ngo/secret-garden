@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secret Garden - Khu Vườn Bí Mật 🌸</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            cursor: default;
+        }
+
+        /* Intro Screen */
+        .intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 1s ease-in;
+        }
+
+        .intro-screen.hidden {
+            animation: fadeOut 0.8s ease-out forwards;
+            pointer-events: none;
+        }
+
+        .intro-content {
+            text-align: center;
+            color: white;
+            padding: 2rem;
+        }
+
+        .intro-content h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .intro-content p {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: slideUp 1s ease-out 0.5s forwards;
+        }
+
+        .start-btn {
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            opacity: 0;
+            animation: slideUp 1s ease-out 1s forwards;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+
+        /* Main Garden */
+        .garden-container {
+            position: relative;
+            min-height: 100vh;
+            display: none;
+        }
+
+        .garden-container.active {
+            display: block;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 1.1rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 300px;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b9d, #c06c84);
+            width: 0%;
+            transition: width 0.8s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .heart-icon {
+            position: absolute;
+            font-size: 1.2rem;
+            animation: heartbeat 1s ease-in-out infinite;
+        }
+
+        /* Hidden Flowers */
+        .flower {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            cursor: pointer;
+            opacity: 0.3;
+            transition: all 0.3s ease;
+            filter: blur(2px);
+        }
+
+        .flower:hover {
+            opacity: 1;
+            filter: blur(0);
+            transform: scale(1.2) rotate(10deg);
+            animation: wiggle 0.5s ease-in-out;
+        }
+
+        .flower.found {
+            animation: bloom 1s ease-out forwards;
+            pointer-events: none;
+        }
+
+        .flower-icon {
+            font-size: 3rem;
+            display: block;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* Flower positions */
+        .flower-1 { top: 15%; left: 10%; }
+        .flower-2 { top: 25%; right: 15%; }
+        .flower-3 { bottom: 30%; left: 20%; }
+        .flower-4 { top: 60%; right: 25%; }
+        .flower-5 { bottom: 15%; left: 50%; }
+
+        /* Message Popup */
+        .message-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: white;
+            padding: 2rem 3rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            z-index: 500;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .message-popup.show {
+            animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+        }
+
+        .message-popup h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+
+        .message-popup p {
+            color: #333;
+            font-size: 1.2rem;
+            line-height: 1.6;
+        }
+
+        .close-message {
+            margin-top: 1.5rem;
+            padding: 0.8rem 2rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .close-message:hover {
+            background: #764ba2;
+            transform: scale(1.05);
+        }
+
+        /* Final Gift Box */
+        .gift-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 200px;
+            height: 200px;
+            z-index: 600;
+        }
+
+        .gift-box.show {
+            animation: giftAppear 1s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+        }
+
+        .gift-box-icon {
+            font-size: 10rem;
+            display: block;
+            animation: rotate3d 3s ease-in-out infinite;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .gift-box-icon:hover {
+            transform: scale(1.2);
+        }
+
+        .final-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem;
+            border-radius: 30px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.4);
+            z-index: 700;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        .final-message.show {
+            animation: popIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+        }
+
+        .final-message h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .final-message p {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f0f;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* Magnifying Glass Cursor */
+        .magnify-cursor {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="12" cy="12" r="8" fill="none" stroke="black" stroke-width="2"/><line x1="17" y1="17" x2="26" y2="26" stroke="black" stroke-width="2"/></svg>'), auto;
+        }
+
+        /* Sparkles on random clicks */
+        .sparkle {
+            position: fixed;
+            font-size: 1.5rem;
+            pointer-events: none;
+            animation: sparkleFloat 1s ease-out forwards;
+            z-index: 1000;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+
+        @keyframes bloom {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.5) rotate(180deg);
+            }
+            100% {
+                transform: scale(2) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        @keyframes rotate3d {
+            0%, 100% {
+                transform: rotateY(0deg) rotateX(0deg);
+            }
+            25% {
+                transform: rotateY(90deg) rotateX(10deg);
+            }
+            50% {
+                transform: rotateY(180deg) rotateX(0deg);
+            }
+            75% {
+                transform: rotateY(270deg) rotateX(-10deg);
+            }
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        @keyframes giftAppear {
+            0% {
+                transform: translate(-50%, -50%) scale(0) rotate(0deg);
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1) rotate(360deg);
+            }
+        }
+
+        @keyframes sparkleFloat {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(0);
+            }
+            50% {
+                transform: translateY(-30px) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-60px) scale(0);
+            }
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .intro-content h1 {
+                font-size: 2rem;
+            }
+            .intro-content p {
+                font-size: 1.2rem;
+            }
+            .progress-bar {
+                width: 200px;
+            }
+            .flower {
+                width: 60px;
+                height: 60px;
+            }
+            .flower-icon {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Intro Screen -->
+    <div class="intro-screen" id="introScreen">
+        <div class="intro-content">
+            <h1>🌸 Vườn Hoa 20/10 Bí Mật 🌸</h1>
+            <p>Chúc mừng ngày Phụ nữ Việt Nam 20/10! 🎉</p>
+            <p style="font-size: 1.2rem; margin-top: 1rem;">Anh đã giấu 5 bông hoa đặc biệt trong khu vườn này cho em đấy!</p>
+            <button class="start-btn" id="startBtn">Săn hoa thôi nào! 🎁</button>
+        </div>
+    </div>
+
+    <!-- Garden Container -->
+    <div class="garden-container" id="gardenContainer">
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-text" id="progressText">Còn 5 bông hoa nữa... 🔍</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill">
+                    <span class="heart-icon">❤️</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hidden Flowers -->
+        <div class="flower flower-1" data-flower="1">
+            <span class="flower-icon">🌸</span>
+        </div>
+        <div class="flower flower-2" data-flower="2">
+            <span class="flower-icon">🌺</span>
+        </div>
+        <div class="flower flower-3" data-flower="3">
+            <span class="flower-icon">🌻</span>
+        </div>
+        <div class="flower flower-4" data-flower="4">
+            <span class="flower-icon">🌷</span>
+        </div>
+        <div class="flower flower-5" data-flower="5">
+            <span class="flower-icon">🌹</span>
+        </div>
+
+        <!-- Message Popup -->
+        <div class="message-popup" id="messagePopup">
+            <h2 id="messageTitle">🌸</h2>
+            <p id="messageText"></p>
+            <button class="close-message" id="closeMessage">Tiếp tục tìm kiếm 💕</button>
+        </div>
+
+        <!-- Gift Box -->
+        <div class="gift-box" id="giftBox">
+            <span class="gift-box-icon" onclick="openFinalGift()">🎁</span>
+        </div>
+
+        <!-- Final Message -->
+        <div class="final-message" id="finalMessage">
+            <h1>🎉 Chúc Mừng 20/10! 🎉</h1>
+            <p>Em đã tìm thấy tất cả 5 bông hoa rồi!</p>
+            <p style="margin-top: 2rem; font-size: 1.5rem; font-weight: bold;">
+                💝 Quà 20/10 từ anh đến em 💝
+            </p>
+            <p style="margin-top: 1.5rem; font-style: italic;">
+                "Năm nay anh không tặng hoa thật,<br>
+                Vì anh muốn tặng em cả khu vườn! 🌸<br>
+                Và quan trọng hơn... tặng em cả trái tim anh! 💖"<br><br>
+                <span style="font-size: 1.2rem;">Chúc em ngày 20/10 thật vui, thật nhiều nụ cười!<br>
+                Love you to the moon and back! ✨</span>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let flowersFound = 0;
+        const totalFlowers = 5;
+        let discoveredFlowers = new Set();
+
+        // Messages for each flower
+        const messages = {
+            1: {
+                title: "Bông hoa đầu tiên 🌸",
+                text: "Chúc mừng 20/10! Em biết không? Hôm nay anh muốn tặng em cả thế giới, nhưng mà... túi anh chỉ đủ mua 5 bông hoa ảo thôi 😂 Nhưng tình cảm thì vô giá nha!"
+            },
+            2: {
+                title: "Bông hoa thứ hai 🌺",
+                text: "Ngày Phụ nữ Việt Nam, anh muốn nói: Em là người phụ nữ tuyệt vời nhất! Mỗi ngày bên em là một ngày may mắn của anh! (Nhất là những ngày em không giận dỗi)"
+            },
+            3: {
+                title: "Bông hoa thứ ba 🌻",
+                text: "20/10 này, anh chúc em luôn xinh đẹp, tươi tắn như hoa! À mà thôi, em đã xinh rồi, chúc em ăn mãi ngon, cùng a và kem ăn ngập tràng hạnh phúc 😆🍰"
+            },
+            4: {
+                title: "Bông hoa thứ tư 🌷",
+                text: "Hôm nay là ngày của em, nên em được quyền làm công chúa! Còn anh/kem... sẽ là hoàng tử phục vụ em cả ngày 👑"
+            },
+            5: {
+                title: "Bông hoa cuối cùng 🌹",
+                text: "Happy 20/10 my princess! 🌹 Anh biết năm nay anh nghèo, không tặng được gì to tát, nhưng anh tặng em món quà đặc biệt nhất: Trái tim anh và tình yêu vô hạn! (Và cả chiếc ôm thật chặt nữa 🤗) Yêu em nhiều lắm! 💖✨"
+            }
+        };
+
+        // Start Game
+        document.getElementById('startBtn').addEventListener('click', () => {
+            document.getElementById('introScreen').classList.add('hidden');
+            setTimeout(() => {
+                document.getElementById('gardenContainer').classList.add('active');
+            }, 800);
+        });
+
+        // Flower Click Handler
+        document.querySelectorAll('.flower').forEach(flower => {
+            flower.addEventListener('click', function() {
+                const flowerNum = parseInt(this.dataset.flower);
+                
+                if (!discoveredFlowers.has(flowerNum)) {
+                    discoveredFlowers.add(flowerNum);
+                    flowersFound++;
+                    
+                    // Mark as found
+                    this.classList.add('found');
+                    
+                    // Create ting effect
+                    createTingEffect(this);
+                    
+                    // Show message
+                    showMessage(flowerNum);
+                    
+                    // Update progress
+                    updateProgress();
+                    
+                    // Check if all found
+                    if (flowersFound === totalFlowers) {
+                        setTimeout(showGiftBox, 1000);
+                    }
+                }
+            });
+
+            // Magnifying glass cursor on hover
+            flower.addEventListener('mouseenter', function() {
+                document.body.classList.add('magnify-cursor');
+            });
+
+            flower.addEventListener('mouseleave', function() {
+                document.body.classList.remove('magnify-cursor');
+            });
+        });
+
+        // Show Message
+        function showMessage(flowerNum) {
+            const popup = document.getElementById('messagePopup');
+            const message = messages[flowerNum];
+            
+            document.getElementById('messageTitle').textContent = message.title;
+            document.getElementById('messageText').textContent = message.text;
+            
+            popup.classList.add('show');
+        }
+
+        // Close Message
+        document.getElementById('closeMessage').addEventListener('click', () => {
+            const popup = document.getElementById('messagePopup');
+            popup.classList.remove('show');
+        });
+
+        // Update Progress
+        function updateProgress() {
+            const remaining = totalFlowers - flowersFound;
+            const percentage = (flowersFound / totalFlowers) * 100;
+            
+            document.getElementById('progressText').textContent = 
+                remaining > 0 ? `Còn ${remaining} bông hoa nữa... 🔍` : `Hoàn thành! 🎉`;
+            document.getElementById('progressFill').style.width = percentage + '%';
+        }
+
+        // Show Gift Box
+        function showGiftBox() {
+            createConfetti(50);
+            document.getElementById('giftBox').classList.add('show');
+        }
+
+        // Open Final Gift
+        function openFinalGift() {
+            document.getElementById('giftBox').style.display = 'none';
+            document.getElementById('finalMessage').classList.add('show');
+            createConfetti(100);
+        }
+
+        // Create Ting Effect
+        function createTingEffect(element) {
+            const rect = element.getBoundingClientRect();
+            const stars = ['✨', '💫', '⭐', '🌟'];
+            
+            for (let i = 0; i < 8; i++) {
+                const star = document.createElement('div');
+                star.textContent = stars[Math.floor(Math.random() * stars.length)];
+                star.className = 'sparkle';
+                star.style.left = rect.left + rect.width / 2 + 'px';
+                star.style.top = rect.top + rect.height / 2 + 'px';
+                
+                const angle = (i / 8) * Math.PI * 2;
+                const distance = 50;
+                star.style.setProperty('--tx', Math.cos(angle) * distance + 'px');
+                star.style.setProperty('--ty', Math.sin(angle) * distance + 'px');
+                
+                document.body.appendChild(star);
+                
+                setTimeout(() => star.remove(), 1000);
+            }
+        }
+
+        // Random Click Sparkles
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.flower') && !e.target.closest('button')) {
+                createSparkle(e.clientX, e.clientY);
+            }
+        });
+
+        function createSparkle(x, y) {
+            const sparkle = document.createElement('div');
+            sparkle.textContent = '✨';
+            sparkle.className = 'sparkle';
+            sparkle.style.left = x + 'px';
+            sparkle.style.top = y + 'px';
+            document.body.appendChild(sparkle);
+            setTimeout(() => sparkle.remove(), 1000);
+        }
+
+        // Create Confetti
+        function createConfetti(count) {
+            const colors = ['#ff6b9d', '#c06c84', '#f67280', '#355c7d', '#6c5ce7'];
+            
+            for (let i = 0; i < count; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * window.innerWidth + 'px';
+                confetti.style.top = -10 + 'px';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animation = `confettiFall ${2 + Math.random() * 3}s linear forwards`;
+                confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 5000);
+            }
+        }
+
+        // Clear progress on page load (reset game on F5)
+        window.addEventListener('load', () => {
+            // Clear any saved progress
+            localStorage.removeItem('secretGardenProgress');
+            
+            // Reset game state
+            flowersFound = 0;
+            discoveredFlowers = new Set();
+            
+            // Make sure all flowers are visible
+            document.querySelectorAll('.flower').forEach(flower => {
+                flower.style.display = 'block';
+                flower.classList.remove('found');
+            });
+        });
+    </script>
+</body>
+</html>
