@@ -17,6 +17,8 @@
             min-height: 100vh;
             overflow-x: hidden;
             cursor: default;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
         }
 
         /* Intro Screen */
@@ -83,6 +85,7 @@
             position: relative;
             min-height: 100vh;
             display: none;
+            overflow: hidden;
         }
 
         .garden-container.active {
@@ -418,21 +421,146 @@
 
         /* Responsive */
         @media (max-width: 768px) {
+            .intro-content {
+                padding: 1rem;
+            }
+            
             .intro-content h1 {
                 font-size: 2rem;
             }
+            
             .intro-content p {
-                font-size: 1.2rem;
+                font-size: 1rem;
             }
+            
+            .intro-content p:last-of-type {
+                font-size: 0.9rem !important;
+            }
+            
+            .start-btn {
+                padding: 0.8rem 2rem;
+                font-size: 1rem;
+            }
+            
+            .progress-container {
+                padding: 0.8rem 1rem;
+                top: 10px;
+                left: 10px;
+                right: 10px;
+                transform: none;
+                width: auto;
+            }
+            
+            .progress-text {
+                font-size: 0.9rem;
+            }
+            
             .progress-bar {
-                width: 200px;
+                width: 100%;
+                min-width: 200px;
+                height: 25px;
             }
+            
+            .heart-icon {
+                font-size: 1rem;
+            }
+            
+            .flower {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .flower-icon {
+                font-size: 2.5rem;
+            }
+            
+            /* Adjust flower positions for mobile */
+            .flower-1 { top: 20%; left: 5%; }
+            .flower-2 { top: 30%; right: 5%; }
+            .flower-3 { bottom: 35%; left: 10%; }
+            .flower-4 { top: 55%; right: 10%; }
+            .flower-5 { bottom: 20%; left: 45%; }
+            
+            .message-popup {
+                width: 90%;
+                max-width: 90%;
+                padding: 1.5rem 1.5rem;
+            }
+            
+            .message-popup h2 {
+                font-size: 1.4rem;
+            }
+            
+            .message-popup p {
+                font-size: 1rem;
+            }
+            
+            .close-message {
+                padding: 0.6rem 1.5rem;
+                font-size: 0.9rem;
+            }
+            
+            .gift-box {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .gift-box-icon {
+                font-size: 7rem;
+            }
+            
+            .final-message {
+                width: 90%;
+                max-width: 90%;
+                padding: 2rem 1.5rem;
+            }
+            
+            .final-message h1 {
+                font-size: 1.8rem;
+            }
+            
+            .final-message p {
+                font-size: 1rem;
+            }
+            
+            .final-message p[style*="1.5rem"] {
+                font-size: 1.2rem !important;
+            }
+            
+            .final-message span[style*="1.2rem"] {
+                font-size: 1rem !important;
+            }
+        }
+        
+        /* Extra small devices */
+        @media (max-width: 480px) {
+            .intro-content h1 {
+                font-size: 1.5rem;
+            }
+            
+            .intro-content p {
+                font-size: 0.9rem;
+            }
+            
             .flower {
                 width: 60px;
                 height: 60px;
             }
+            
             .flower-icon {
                 font-size: 2rem;
+            }
+            
+            .gift-box-icon {
+                font-size: 6rem;
+            }
+            
+            .final-message h1 {
+                font-size: 1.5rem;
+            }
+            
+            .final-message p {
+                font-size: 0.9rem;
             }
         }
     </style>
